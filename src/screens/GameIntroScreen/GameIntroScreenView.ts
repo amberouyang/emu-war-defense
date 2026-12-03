@@ -659,24 +659,41 @@ export class GameIntroView {
 			shadowBlur: 0,
 			shadowOpacity: 0,
 		}));
-		const text = new Konva.Text({
-			width,
-			height,
+		const fontSize = 20;
+		const gap = 10;
+		const arrowHalf = 5;
+		const textWidth = new Konva.Text({
 			text: label,
-			fontSize: 20,
+			fontSize,
+			fontFamily: DISPLAY,
+		}).width();
+		const contentWidth = textWidth + gap + arrowHalf * 2;
+		const contentLeft = (width - contentWidth) / 2;
+		const midY = height / 2 + 1;
+
+		const text = new Konva.Text({
+			x: arrow === "right" ? contentLeft : contentLeft + arrowHalf * 2 + gap,
+			y: midY - fontSize / 2 - 1,
+			width: textWidth,
+			text: label,
+			fontSize,
 			fontFamily: DISPLAY,
 			fill: "white",
-			align: "center",
-			verticalAlign: "middle",
+			align: "left",
 			listening: false,
 		});
 		group.add(text);
 
-		const textWidth = text.measureSize(label).width;
-		const arrowX = arrow === "right" ? width / 2 + textWidth / 2 + 14 : width / 2 - textWidth / 2 - 14;
+		const arrowX = arrow === "right"
+			? contentLeft + textWidth + gap + arrowHalf
+			: contentLeft + arrowHalf;
 		const dir = arrow === "right" ? 1 : -1;
 		group.add(new Konva.Line({
-			points: [arrowX - dir * 5, height / 2 - 7, arrowX + dir * 5, height / 2, arrowX - dir * 5, height / 2 + 7],
+			points: [
+				arrowX - dir * arrowHalf, midY - 7,
+				arrowX + dir * arrowHalf, midY,
+				arrowX - dir * arrowHalf, midY + 7,
+			],
 			closed: true,
 			fill: "white",
 			listening: false,
