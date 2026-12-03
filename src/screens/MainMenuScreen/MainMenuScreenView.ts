@@ -85,7 +85,6 @@ export class MainMenuScreenView implements View {
 	private title: Konva.Group;
 	private buttons: MenuButton[] = [];
 	private selectedIndex = 0;
-	private cursor: Konva.Group;
 	private isPressing = false;
 
 	private bestRunText: Konva.Text;
@@ -140,8 +139,6 @@ export class MainMenuScreenView implements View {
 			this.createButton(0, "NEW GAME", "Start fresh on Day 1", "#3f9b3a", "#24601f", onNewGameClick),
 			this.createButton(1, "CONTINUE", "No saved farm yet", "#2f6fc4", "#1a427a", onContinueClick),
 		];
-		this.cursor = this.createCursor();
-		this.group.add(this.cursor);
 
 		this.group.add(this.createPill(STAGE_WIDTH / 2, 470, "Arrow keys to choose      Enter to play      Psst, try clicking the emus", 14));
 
@@ -342,25 +339,6 @@ export class MainMenuScreenView implements View {
 		return { group, face, subtitle: subtitleText, onClick };
 	}
 
-	private createCursor(): Konva.Group {
-		const cursor = new Konva.Group({ x: BUTTON_X - 34, y: BUTTON_Y[0] + BUTTON_HEIGHT / 2, listening: false });
-		cursor.add(new Konva.Ellipse({
-			radiusX: 12,
-			radiusY: 15,
-			fill: "#2f6f5e",
-			stroke: COLORS.gold,
-			strokeWidth: 2.5,
-		}));
-		cursor.add(new Konva.Ellipse({
-			x: -4,
-			y: -5,
-			radiusX: 3.5,
-			radiusY: 5.5,
-			fill: "rgba(200, 255, 230, 0.6)",
-		}));
-		return cursor;
-	}
-
 	private createPill(centerX: number, y: number, text: string, fontSize: number): Konva.Group {
 		const pill = new Konva.Group({ listening: false });
 		const label = new Konva.Text({
@@ -558,12 +536,6 @@ export class MainMenuScreenView implements View {
 				duration: 0.12,
 			});
 		});
-		this.cursor.to({
-			x: BUTTON_X - 34,
-			y: BUTTON_Y[index] + BUTTON_HEIGHT / 2,
-			duration: 0.15,
-			easing: Konva.Easings.EaseOut,
-		});
 	}
 
 	private activate(index: number): void {
@@ -676,7 +648,6 @@ export class MainMenuScreenView implements View {
 		});
 
 		this.title.y(Math.sin(t * 1.6) * 4);
-		this.cursor.offsetX(Math.sin(t * 6) * 4);
 
 		const selected = this.buttons[this.selectedIndex];
 		selected.face.shadowBlur(12 + Math.sin(t * 5) * 8);
