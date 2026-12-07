@@ -23,7 +23,9 @@ export class MainMenuScreenController extends ScreenController {
 			() => this.handleNewGameClick(),
 			() => this.handleContinueClick(),
 			() => this.audio?.playSfx("emu", 0.5),
+			(volume, preview) => this.handleVolumeChange(volume, preview),
 		);
+		this.view.setVolume(this.audio?.getSfxVolume() ?? 0.7, false, false);
 
 		window.addEventListener("keydown", (e) => this.handleKeyDown(e));
 	}
@@ -47,6 +49,14 @@ export class MainMenuScreenController extends ScreenController {
 	 */
 	private handleNewGameClick(): void {
 		this.screenSwitcher.switchToScreen({type: "game_intro"})
+	}
+
+	private handleVolumeChange(volume: number, preview: boolean): void {
+		this.audio?.setMusicVolume(volume);
+		this.audio?.setSfxVolume(volume);
+		if (preview && volume > 0) {
+			this.audio?.playSfx("squeeze", 0.45);
+		}
 	}
 
 	private handleContinueClick(): void {

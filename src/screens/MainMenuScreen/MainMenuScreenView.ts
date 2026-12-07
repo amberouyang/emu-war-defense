@@ -101,13 +101,27 @@ export class MainMenuScreenView implements View {
 	private wheat: Konva.Group[] = [];
 
 	private onEmuShoo: () => void;
+	private onVolumeChange: (volume: number, preview: boolean) => void;
+	private volume = 0.7;
+	private volumeBeforeMute = 0.7;
+	private volumeFill: Konva.Rect | null = null;
+	private volumeKnob: Konva.Circle | null = null;
+	private volumeWaves: Konva.Line[] = [];
+	private volumeSlash: Konva.Line | null = null;
+	private settingsButton: Konva.Group | null = null;
+	private settingsPanel: Konva.Group | null = null;
+	private settingsBackdrop: Konva.Rect | null = null;
+	private settingsOpen = false;
+	private settingsToggleAt = 0;
 
 	constructor(
 		onNewGameClick: () => void,
 		onContinueClick: () => void,
 		onEmuShoo: () => void = () => {},
+		onVolumeChange: (volume: number, preview: boolean) => void = () => {},
 	) {
 		this.onEmuShoo = onEmuShoo;
+		this.onVolumeChange = onVolumeChange;
 		this.group = new Konva.Group({ visible: true });
 
 		const bgImage = loadImage(backgroundSrc);
@@ -173,6 +187,7 @@ export class MainMenuScreenView implements View {
 
 		this.createEmus();
 		this.createWheat();
+		this.createVolumeControl();
 
 		this.setSelected(0);
 		this.showFact(0);
@@ -415,7 +430,7 @@ export class MainMenuScreenView implements View {
 	}
 
 	private createShooBadge(): Konva.Group {
-		const badge = this.createPlank(16, 16, 176, 54);
+		const badge = this.createPlank(68, 16, 176, 54);
 		badge.visible(false);
 		const emu = new Konva.Image({ image: this.emuImage, x: 12, y: 6, width: 40, height: 40 });
 		badge.add(emu);
@@ -508,6 +523,225 @@ export class MainMenuScreenView implements View {
 			this.group.add(stalk);
 			this.wheat.push(stalk);
 		}
+	}
+
+	private createVolumeControl(): void {
+		this.settingsBackdrop = new Konva.Rect({
+			width: STAGE_WIDTH,
+			height: STAGE_HEIGHT,
+			fill: "rgba(0,0,0,0)",
+			visible: false,
+		});
+		this.settingsBackdrop.on("click tap", () => this.setSettingsOpen(false));
+		this.group.add(this.settingsBackdrop);
+
+		const panelWidth = 186;
+		const panelHeight = 78;
+		const panel = new Konva.Group({ x: 16, y: 66, visible: false });
+		panel.add(new Konva.Rect({
+			y: 4,
+			width: panelWidth,
+			height: panelHeight,
+			fill: COLORS.plankDark,
+			cornerRadius: 12,
+			listening: false,
+		}));
+		panel.add(new Konva.Rect({
+			width: panelWidth,
+			height: panelHeight,
+			fill: "#2a2118",
+			stroke: COLORS.gold,
+			strokeWidth: 2,
+			cornerRadius: 12,
+		}));
+		panel.add(new Konva.Text({
+			x: 16,
+			y: 12,
+			text: "SETTINGS",
+			fontSize: 12,
+			fontFamily: FONT,
+			fontStyle: "bold",
+			letterSpacing: 2,
+			fill: "#e8c890",
+			listening: false,
+		}));
+		this.group.add(panel);
+		this.settingsPanel = panel;
+
+		const trackLeft = 46;
+		const trackWidth = 118;
+		const trackY = 50;
+		const speaker = new Konva.Group({ x: 28, y: trackY });
+		speaker.add(new Konva.Rect({
+			x: -11,
+			y: -4,
+			width: 6,
+			height: 8,
+			fill: "#fff6df",
+			cornerRadius: 1,
+		}));
+		speaker.add(new Konva.Line({
+			points: [-5, -4, 3, -9, 3, 9, -5, 4],
+			closed: true,
+			fill: "#fff6df",
+		}));
+		this.volumeWaves = [6, 10].map((reach) => {
+			const wave = new Konva.Line({
+				x: 5,
+				points: [0, -reach, reach * 0.45, -reach * 0.45, reach * 0.45, reach * 0.45, 0, reach],
+				stroke: "#fff6df",
+				strokeWidth: 2,
+				lineCap: "round",
+				lineJoin: "round",
+				listening: false,
+			});
+			speaker.add(wave);
+			return wave;
+		});
+		this.volumeSlash = new Konva.Line({
+			points: [-12, 12, 16, -12],
+			stroke: "#e5533d",
+			strokeWidth: 2.5,
+			lineCap: "round",
+			visible: false,
+			listening: false,
+		});
+		speaker.add(this.volumeSlash);
+		speaker.add(new Konva.Circle({
+			radius: 16,
+			fill: "rgba(0,0,0,0)",
+		}));
+		speaker.on("mouseenter", () => this.setCursorStyle("pointer"));
+		speaker.on("mouseleave", () => this.setCursorStyle("default"));
+		speaker.on("click tap", (event) => {
+			event.cancelBubble = true;
+			const next = this.volume > 0 ? 0 : this.volumeBeforeMute;
+			this.setVolume(next, true);
+		});
+		panel.add(speaker);
+
+		const track = new Konva.Group({ x: trackLeft, y: trackY });
+		track.add(new Konva.Rect({
+			x: 0,
+			y: -4,
+			width: trackWidth,
+			height: 8,
+			fill: "rgba(255, 246, 223, 0.22)",
+			cornerRadius: 4,
+			listening: false,
+		}));
+		this.volumeFill = new Konva.Rect({
+			x: 0,
+			y: -4,
+			width: trackWidth * this.volume,
+			height: 8,
+			fill: COLORS.gold,
+			cornerRadius: 4,
+			listening: false,
+		});
+		track.add(this.volumeFill);
+		this.volumeKnob = new Konva.Circle({
+			x: trackWidth * this.volume,
+			radius: 8,
+			fill: "#fff6df",
+			stroke: COLORS.gold,
+			strokeWidth: 3,
+			listening: false,
+		});
+		track.add(this.volumeKnob);
+		const hit = new Konva.Rect({
+			x: -8,
+			y: -16,
+			width: trackWidth + 16,
+			height: 32,
+			fill: "rgba(0,0,0,0)",
+		});
+		const applyFromPointer = () => {
+			const point = hit.getRelativePointerPosition();
+			if (!point) return;
+			const next = Math.min(Math.max((point.x - 8) / trackWidth, 0), 1);
+			this.setVolume(next, false);
+		};
+		hit.on("mouseenter", () => this.setCursorStyle("pointer"));
+		hit.on("mouseleave", () => this.setCursorStyle("default"));
+		hit.on("mousedown touchstart", (event) => {
+			event.cancelBubble = true;
+			applyFromPointer();
+			const stage = hit.getStage();
+			const move = () => applyFromPointer();
+			const up = () => {
+				stage?.off("mousemove touchmove", move);
+				stage?.off("mouseup touchend", up);
+				this.onVolumeChange(this.volume, true);
+			};
+			stage?.on("mousemove touchmove", move);
+			stage?.on("mouseup touchend", up);
+		});
+		track.add(hit);
+		panel.add(track);
+
+		const button = new Konva.Group({ x: 36, y: 36 });
+		button.add(new Konva.Circle({
+			radius: 18,
+			fill: "rgba(20, 12, 4, 0.55)",
+			stroke: "rgba(255, 243, 214, 0.45)",
+			strokeWidth: 1.5,
+		}));
+		const cog = new Konva.Group({ listening: false });
+		for (let i = 0; i < 8; i++) {
+			const angle = (i / 8) * Math.PI * 2;
+			cog.add(new Konva.Rect({
+				x: Math.cos(angle) * 9 - 2,
+				y: Math.sin(angle) * 9 - 2,
+				width: 4,
+				height: 4,
+				fill: "#fff6df",
+				cornerRadius: 1,
+			}));
+		}
+		cog.add(new Konva.Circle({ radius: 6, fill: "#fff6df" }));
+		cog.add(new Konva.Circle({ radius: 2.5, fill: "#2a2118" }));
+		button.add(cog);
+		button.on("mouseenter", () => this.setCursorStyle("pointer"));
+		button.on("mouseleave", () => this.setCursorStyle("default"));
+		button.on("click tap", (event) => {
+			event.cancelBubble = true;
+			const now = performance.now();
+			if (now - this.settingsToggleAt < 400) return;
+			this.settingsToggleAt = now;
+			this.setSettingsOpen(!this.settingsOpen);
+		});
+		this.group.add(button);
+		this.settingsButton = button;
+		this.paintVolume();
+	}
+
+	private setSettingsOpen(open: boolean): void {
+		this.settingsOpen = open;
+		this.settingsPanel?.visible(open);
+		this.settingsBackdrop?.visible(open);
+		if (open) {
+			this.settingsBackdrop?.moveToTop();
+			this.settingsPanel?.moveToTop();
+			this.settingsButton?.moveToTop();
+		}
+	}
+
+	setVolume(volume: number, preview = false, notify = true): void {
+		this.volume = Math.min(Math.max(volume, 0), 1);
+		if (this.volume > 0) this.volumeBeforeMute = this.volume;
+		this.paintVolume();
+		if (notify) this.onVolumeChange(this.volume, preview);
+	}
+
+	private paintVolume(): void {
+		const trackWidth = 118;
+		this.volumeFill?.width(trackWidth * this.volume);
+		this.volumeKnob?.x(trackWidth * this.volume);
+		this.volumeWaves.forEach((wave, index) => {
+			wave.visible(this.volume > index * 0.45);
+		});
+		this.volumeSlash?.visible(this.volume === 0);
 	}
 
 	// ------------------------------------------------------------------
@@ -717,6 +951,7 @@ export class MainMenuScreenView implements View {
 	}
 
 	hide(): void {
+		this.setSettingsOpen(false);
 		this.group.visible(false);
 		this.animation?.stop();
 		if (this.factTimer !== null) {

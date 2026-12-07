@@ -38,10 +38,15 @@ export class AudioManager {
     };
 
     constructor() {
-        const sfx = Number(localStorage.getItem(AudioManager.SFX_VOLUME_KEY));
-        const music = Number(localStorage.getItem(AudioManager.MUSIC_VOLUME_KEY));
-        this.sfxVolume = isNaN(sfx) ? 0.7 : Math.min(Math.max(sfx, 0.1), 1);
-        this.musicVolume = isNaN(music) ? 0.5 : Math.min(Math.max(music, 0.1), 1);
+        this.sfxVolume = AudioManager.readVolume(localStorage.getItem(AudioManager.SFX_VOLUME_KEY), 0.7);
+        this.musicVolume = AudioManager.readVolume(localStorage.getItem(AudioManager.MUSIC_VOLUME_KEY), 0.5);
+    }
+
+    private static readVolume(raw: string | null, fallback: number): number {
+        if (raw === null || raw === "") return fallback;
+        const value = Number(raw);
+        if (Number.isNaN(value)) return fallback;
+        return Math.min(Math.max(value, 0), 1);
     }
 
     setMusicVolume(v: number): void {
@@ -57,6 +62,9 @@ export class AudioManager {
     setSfxVolume(v: number): void {
         this.sfxVolume = Math.min(Math.max(v, 0), 1);
         localStorage.setItem(AudioManager.SFX_VOLUME_KEY, String(this.sfxVolume));
+        if (this.runningSfxEl) {
+            this.runningSfxEl.volume = this.sfxVolume;
+        }
     }
 
     getSfxVolume(): number { return this.sfxVolume; }
