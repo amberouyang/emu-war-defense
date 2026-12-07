@@ -6,9 +6,9 @@
 ![Vitest](https://img.shields.io/badge/Vitest-6E9F18?logo=vitest&logoColor=white)
 [![CI](https://github.com/amberouyang/emu-war-defense/actions/workflows/ci.yml/badge.svg)](https://github.com/amberouyang/emu-war-defense/actions/workflows/ci.yml)
 
-A browser strategy game inspired by the Great Emu War. Defend your wheat farm, manage resources, and survive as many days as you can.
+A browser strategy game inspired by the Great Emu War. Defend your wheat farm, harvest **30 crops** to win, and use bonus missions for extra resources.
 
-![Main menu: Farm Defense title screen with New Game, Continue, best run badge, and emus running through the wheat](docs/screenshots/menu.png)
+![Main menu: Farm Defense title screen with New Game, Continue, settings gear, best run badge, and emus running through the wheat](docs/screenshots/menu.png)
 
 ## Try it
 
@@ -16,7 +16,7 @@ No install needed.
 
 1. Open **[amberouyang.github.io/emu-war-defense](https://amberouyang.github.io/emu-war-defense/)** in your browser.
 2. Start a new run from the main menu (or continue a saved one).
-3. Survive each day: protect your crops, place defenses, and use minigames for extra rewards.
+3. Plant, fortify, and survive each raid. Hit the harvest goal of 30 crops to win.
 
 ![Farm planning: Day 1 war room with field intel, numbered steps, and the defense arsenal](docs/screenshots/farm.png)
 
@@ -34,9 +34,10 @@ No install needed.
 
 1. Grow crops and place defenses before the emus arrive.
 2. Survive the farm round. Keep your crops alive until time runs out.
-3. Between days, buy upgrades, take quizzes, and choose minigames for bonuses.
-4. Try the **hunting** minigame or the **egg raid** maze for extra resources.
-5. See how many days you can last, then check the local leaderboard.
+3. Harvest fully grown wheat. The HUD tracks storage on the left and lifetime harvest progress on the right toward the win goal of 30.
+4. Between days, buy upgrades and take the daily quiz at the morning market.
+5. After day 1, take the **egg raid** maze for bonus eggs. Later days can also offer the **hunting** minigame.
+6. Reach 30 harvested crops to win, or fight on for a stronger leaderboard score.
 
 | Do this | To do this |
 |---|---|
@@ -44,6 +45,7 @@ No install needed.
 | Deploy mines | Instantly take out nearby emus |
 | Play the egg raid | Grab eggs in a dark, timed maze, dig through hedges with **Space**, and escape for up to 3 stars |
 | Answer the daily quiz | Unlock helpful bonuses like mines |
+| Open the gear on the main menu | Adjust or mute sound volume |
 | Open the menu during a run | Save and exit back to the main menu |
 
 ## For Developers
@@ -69,7 +71,7 @@ Then open the local URL Vite prints in the terminal. To run the tests, use `npm 
 
 **Built with:** TypeScript, Vite, and Konva (HTML5 Canvas). Tests use Vitest.
 
-**How it works:** The game uses an MVC style layout. Screens and entities each have a model, view, and controller. Shared progress (inventory, day, score) lives in a central status controller and is saved in `localStorage`. Farm and hunting screens run on `requestAnimationFrame` game loops. The egg raid is a timed tile based maze with procedural layout generation.
+**How it works:** The game uses an MVC style layout. Screens and entities each have a model, view, and controller. Shared progress (inventory, day, score, lifetime harvests) lives in a central status controller and is saved in `localStorage`. Farm and hunting screens run on `requestAnimationFrame` game loops. The egg raid is a timed tile based maze with procedural layout generation.
 
 **Project layout:**
 
