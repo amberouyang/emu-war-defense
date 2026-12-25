@@ -5,6 +5,7 @@ export const INK = "#3e2723";
 export const GOLD = "#ffd24a";
 export const PARCHMENT = "#f8eed6";
 const WOOD_STOPS = [0, "#80502a", 1, "#55331a"];
+const BUTTON_FONT = "Nunito, Trebuchet MS, sans-serif";
 
 export type ButtonSpec = {
     x: number;
@@ -56,8 +57,8 @@ export function makeButton(spec: ButtonSpec, onClick: () => void): Konva.Group {
             width: 28,
             text: spec.badge,
             fontSize: 16,
-            fontFamily: "Arial",
-            fontStyle: "bold",
+            fontFamily: BUTTON_FONT,
+            fontStyle: "800",
             fill: spec.lip,
             align: "center",
         }));
@@ -68,8 +69,8 @@ export function makeButton(spec: ButtonSpec, onClick: () => void): Konva.Group {
         height: spec.height,
         text: spec.text,
         fontSize: spec.fontSize ?? 20,
-        fontFamily: "Arial",
-        fontStyle: "bold",
+        fontFamily: BUTTON_FONT,
+        fontStyle: "800",
         fill: "white",
         align: spec.badge ? "left" : "center",
         verticalAlign: "middle",

@@ -18,6 +18,9 @@ import wheatSrc from "../../../assets/fully_grown.png";
 import mineSrc from "../../../assets/mine.png";
 import { GOLD, INK, PARCHMENT, createModal, makeButton, makeRibbon, woodRect } from "../../utils/uiKit.ts";
 
+const TITLE_FONT = "Bangers, Impact, Arial Black, sans-serif";
+const BODY_FONT = "Nunito, Trebuchet MS, sans-serif";
+
 const loadImage = (src: string): HTMLImageElement => {
     if (typeof Image !== "undefined") {
         const image = new Image();
@@ -61,13 +64,13 @@ const coinIcon = (cx: number, cy: number): Konva.Group => {
     const coin = new Konva.Group({ x: cx, y: cy, listening: false });
     coin.add(new Konva.Circle({ radius: 11, fill: GOLD, stroke: "#8a5a10", strokeWidth: 1.5 }));
     coin.add(new Konva.Circle({ radius: 7.5, stroke: "#d49a1c", strokeWidth: 1 }));
-    coin.add(new Konva.Text({ x: -6, y: -7, width: 12, text: "$", fontSize: 14, fontFamily: "Arial", fontStyle: "bold", fill: "#7a4f12", align: "center" }));
+    coin.add(new Konva.Text({ x: -6, y: -7, width: 12, text: "$", fontSize: 14, fontFamily: BODY_FONT, fontStyle: "800", fill: "#7a4f12", align: "center" }));
     return coin;
 };
 
 const sectionLabel = (x: number, y: number, width: number, text: string): Konva.Group => {
     const label = new Konva.Group({ listening: false });
-    const title = new Konva.Text({ x, y, text, fontSize: 13, fontFamily: "Arial", fontStyle: "bold", letterSpacing: 3, fill: "#8a5a2b" });
+    const title = new Konva.Text({ x, y, text, fontSize: 14, fontFamily: BODY_FONT, fontStyle: "800", letterSpacing: 1.5, fill: "#8a5a2b" });
     label.add(title);
     label.add(new Konva.Line({ points: [x + title.width() + 12, y + 7, x + width, y + 7], stroke: "#d9c193", strokeWidth: 2, dash: [6, 4] }));
     return label;
@@ -180,7 +183,6 @@ export class MorningEventsScreenView implements View {
             text: "OPEN SHOP",
             color: "#f0a020",
             lip: "#a0620a",
-            badge: "$",
         }, () => onOpenShop?.()));
 
         this.dailyQuizButton = makeButton({
@@ -589,10 +591,9 @@ export class MorningEventsScreenView implements View {
             x: panelX + 26,
             y: panelY + 17,
             text: "TOWN MARKET",
-            fontSize: 30,
-            fontFamily: "Arial",
-            fontStyle: "bold",
-            letterSpacing: 2,
+            fontSize: 34,
+            fontFamily: TITLE_FONT,
+            letterSpacing: 1,
             fill: GOLD,
             stroke: "#4a2c0a",
             strokeWidth: 3,
@@ -607,13 +608,13 @@ export class MorningEventsScreenView implements View {
             const chip = new Konva.Group({ x: panelX + 370 + i * 100, y: panelY + 16, listening: false });
             chip.add(new Konva.Rect({ width: 92, height: 34, cornerRadius: 17, fill: "rgba(30, 16, 4, 0.6)", stroke: "#c9a66b", strokeWidth: 1.5 }));
             chip.add(icon);
-            chip.add(new Konva.Text({ x: 36, y: 9, width: 52, text: value, fontSize: 17, fontFamily: "Arial", fontStyle: "bold", fill: "#fff3d6", wrap: "none", ellipsis: true }));
+            chip.add(new Konva.Text({ x: 36, y: 8, width: 52, text: value, fontSize: 17, fontFamily: BODY_FONT, fontStyle: "800", fill: "#fff3d6", wrap: "none", ellipsis: true }));
             popup.add(chip);
         });
         const closeX = new Konva.Group({ x: panelX + panelWidth - 30, y: panelY + 33, cursor: "pointer" });
         closeX.add(new Konva.Circle({ y: 3, radius: 17, fill: "#8f231b" }));
         closeX.add(new Konva.Circle({ radius: 17, fill: "#e0453a", stroke: "rgba(255, 255, 255, 0.5)", strokeWidth: 1.5 }));
-        closeX.add(new Konva.Text({ x: -10, y: -10, width: 20, text: "X", fontSize: 20, fontFamily: "Arial", fontStyle: "bold", fill: "white", align: "center" }));
+        closeX.add(new Konva.Text({ x: -10, y: -10, width: 20, text: "X", fontSize: 20, fontFamily: BODY_FONT, fontStyle: "800", fill: "white", align: "center" }));
         closeX.on("click tap", () => this.hideShopPopup());
         popup.add(closeX);
 
@@ -628,8 +629,8 @@ export class MorningEventsScreenView implements View {
             card.add(new Konva.Rect({ width: cardWidth, height: h, cornerRadius: 12, fill: "#fffaf0", stroke: "#d9c193", strokeWidth: 2 }));
             card.add(new Konva.Circle({ x: 38, y: 40, radius: 28, fill: "#efe2c2", stroke: "#c9a66b", strokeWidth: 2 }));
             card.add(icon);
-            card.add(new Konva.Text({ x: 76, y: 16, width: cardWidth - 84, text: name, fontSize: 15, fontFamily: "Arial", fontStyle: "bold", fill: INK }));
-            card.add(new Konva.Text({ x: 76, y: 37, width: cardWidth - 84, text: desc, fontSize: 11, fontFamily: "Arial", fill: "#7a5a3a", lineHeight: 1.25 }));
+            card.add(new Konva.Text({ x: 76, y: 16, width: cardWidth - 84, text: name, fontSize: 14, fontFamily: BODY_FONT, fontStyle: "800", fill: INK, wrap: "none" }));
+            card.add(new Konva.Text({ x: 76, y: 36, width: cardWidth - 84, text: desc, fontSize: 12, fontFamily: BODY_FONT, fontStyle: "600", fill: "#7a5a3a", lineHeight: 1.25 }));
             return card;
         };
 
@@ -672,7 +673,7 @@ export class MorningEventsScreenView implements View {
         ];
         goods.forEach((item, index) => {
             const card = cardBase(innerX + index * (cardWidth + cardGap), panelY + 104, 140, item.icon, item.name, item.desc);
-            card.add(new Konva.Text({ x: 14, y: 78, text: item.stock, fontSize: 12, fontFamily: "Arial", fontStyle: "bold", fill: "#6d4c41" }));
+            card.add(new Konva.Text({ x: 14, y: 78, text: item.stock, fontSize: 12, fontFamily: BODY_FONT, fontStyle: "800", fill: "#6d4c41" }));
             card.add(makeButton({ x: 12, y: 98, width: cardWidth - 24, height: 32, text: item.action, color: item.color, lip: item.lip, enabled: item.enabled, fontSize: 15 }, item.onClick));
             popup.add(card);
         });
@@ -701,10 +702,10 @@ export class MorningEventsScreenView implements View {
 
             const ownedBadge = new Konva.Group({ x: 56, y: 58, listening: false });
             ownedBadge.add(new Konva.Circle({ radius: 12, fill: owned > 0 ? GOLD : "#cfc4ad", stroke: "#8a5a10", strokeWidth: 1.5 }));
-            ownedBadge.add(new Konva.Text({ x: -12, y: -7, width: 24, text: `${owned}`, fontSize: 13, fontFamily: "Arial", fontStyle: "bold", fill: "#4a2c0a", align: "center" }));
+            ownedBadge.add(new Konva.Text({ x: -12, y: -7, width: 24, text: `${owned}`, fontSize: 13, fontFamily: BODY_FONT, fontStyle: "800", fill: "#4a2c0a", align: "center" }));
             card.add(ownedBadge);
 
-            card.add(new Konva.Text({ x: 14, y: 80, text: `LV ${level}`, fontSize: 13, fontFamily: "Arial", fontStyle: "bold", fill: "#5b2470" }));
+            card.add(new Konva.Text({ x: 14, y: 80, text: `LV ${level}`, fontSize: 13, fontFamily: BODY_FONT, fontStyle: "800", fill: "#5b2470" }));
             const pipWidth = (cardWidth - 76 - (MAX_DEFENSE_LEVEL - 1) * 2) / MAX_DEFENSE_LEVEL;
             for (let i = 0; i < MAX_DEFENSE_LEVEL; i++) {
                 card.add(new Konva.Rect({
@@ -718,8 +719,8 @@ export class MorningEventsScreenView implements View {
                     strokeWidth: 1,
                 }));
             }
-            card.add(new Konva.Text({ x: 14, y: 100, width: cardWidth - 28, text: `Durability ${stats.maxDurability}`, fontSize: 12, fontFamily: "Arial", fill: "#6d4c41" }));
-            card.add(new Konva.Text({ x: 14, y: 100, width: cardWidth - 28, text: `Owned ${owned}`, fontSize: 12, fontFamily: "Arial", fontStyle: "bold", fill: "#6d4c41", align: "right" }));
+            card.add(new Konva.Text({ x: 14, y: 100, width: cardWidth - 28, text: `Durability ${stats.maxDurability}`, fontSize: 12, fontFamily: BODY_FONT, fontStyle: "600", fill: "#6d4c41" }));
+            card.add(new Konva.Text({ x: 14, y: 100, width: cardWidth - 28, text: `Owned ${owned}`, fontSize: 12, fontFamily: BODY_FONT, fontStyle: "800", fill: "#6d4c41", align: "right" }));
 
             card.add(makeButton({
                 x: 12,
@@ -751,9 +752,9 @@ export class MorningEventsScreenView implements View {
             y: panelY + 506,
             width: panelWidth,
             text: "Upgrades are permanent and make every defense of that type tougher.",
-            fontSize: 12,
-            fontFamily: "Georgia",
-            fontStyle: "italic",
+            fontSize: 13,
+            fontFamily: BODY_FONT,
+            fontStyle: "600",
             fill: "#7a5a3a",
             align: "center",
         }));

@@ -38,6 +38,12 @@ class App implements ScreenSwitcher {
 
 		this.layer = new Konva.Layer();
 		this.stage.add(this.layer);
+		Promise.all([
+			document.fonts.load("400 48px Bangers"),
+			document.fonts.load("600 16px Nunito"),
+			document.fonts.load("700 16px Nunito"),
+			document.fonts.load("800 16px Nunito"),
+		]).then(() => this.layer.batchDraw()).catch(() => {});
 
 		this.gameStatusController = new GameStatusController();
 		this.audioManager = new AudioManager();
